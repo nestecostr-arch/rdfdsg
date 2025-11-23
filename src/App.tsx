@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { Sun, Moon } from 'lucide-react';
+import { ThemeProvider } from './ThemeContext';
 import Home from './pages/Home';
 import About from './pages/About';
 import Experience from './pages/Experience';
@@ -71,7 +72,8 @@ function AppContent() {
 
         ctx.beginPath();
         ctx.arc(dot.x, dot.y, 1.5, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(100, 100, 100, 0.3)';
+        const fillColor = isDark ? 'rgba(100, 100, 100, 0.3)' : 'rgba(180, 180, 180, 0.4)';
+        ctx.fillStyle = fillColor;
         ctx.fill();
       });
 
@@ -96,7 +98,7 @@ function AppContent() {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
     };
-  }, []);
+  }, [isDark]);
 
   const navigationPaths: { [key: string]: string } = {
     home: '/',
@@ -211,14 +213,16 @@ function AppContent() {
         </div>
       </nav>
       
-      <div key={location.pathname} className="animate-fadeIn">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/experience" element={<Experience />} />
-          <Route path="/contact" element={<Contact />} />
-        </Routes>
-      </div>
+      <ThemeProvider isDark={isDark}>
+        <div key={location.pathname} className="animate-fadeIn">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/about" element={<About />} />
+            <Route path="/experience" element={<Experience />} />
+            <Route path="/contact" element={<Contact />} />
+          </Routes>
+        </div>
+      </ThemeProvider>
 
       <footer className={`py-8 text-center text-sm absolute bottom-0 left-0 right-0 z-10 transition-colors duration-300 ${
         isDark ? 'text-gray-500' : 'text-gray-400'

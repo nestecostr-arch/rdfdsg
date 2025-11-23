@@ -1,5 +1,6 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, useLocation } from 'react-router-dom';
+import { Sun, Moon } from 'lucide-react';
 import Home from './pages/Home';
 import About from './pages/About';
 import Experience from './pages/Experience';
@@ -11,6 +12,19 @@ function AppContent() {
   const mousePos = useRef({ x: 0, y: 0 });
   const navigate = useNavigate();
   const location = useLocation();
+  const [isDark, setIsDark] = useState(() => {
+    const saved = localStorage.getItem('theme');
+    return saved === null ? true : saved === 'dark';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    document.documentElement.classList.toggle('dark', isDark);
+  }, [isDark]);
+
+  const toggleTheme = () => {
+    setIsDark(!isDark);
+  };
 
   // Sayfa geçişi animasyonu
   useEffect(() => {
@@ -101,23 +115,41 @@ function AppContent() {
   };
 
   return (
-    <div className="text-white relative overflow-x-hidden" style={{ backgroundColor: '#0F0F0F', minHeight: '100vh' }}>
+    <div
+      className={`relative overflow-x-hidden transition-colors duration-300 ${
+        isDark ? 'text-white' : 'text-gray-900'
+      }`}
+      style={{
+        backgroundColor: isDark ? '#0F0F0F' : '#ffffff',
+        minHeight: '100vh'
+      }}
+    >
       <canvas
         ref={canvasRef}
         className="fixed inset-0 pointer-events-none z-0"
       />
 
       <nav className="fixed top-8 left-1/2 -translate-x-1/2 z-50 w-auto mx-auto px-4">
-        <div className="backdrop-blur-xl bg-black/15 border border-white/20 rounded-full px-12 py-3 shadow-[inset_0_0_2px_1px_rgba(255,255,255,0.35),inset_0_0_10px_4px_rgba(255,255,255,0.15),0_4px_16px_rgba(17,17,26,0.05),0_8px_24px_rgba(17,17,26,0.05),0_16px_56px_rgba(17,17,26,0.05)] hover:bg-black/35 hover:border-white/30 transition-all duration-300 flex items-center justify-between min-w-[800px]">
+        <div
+          className={`backdrop-blur-xl border rounded-full px-12 py-3 shadow-[inset_0_0_2px_1px_rgba(255,255,255,0.35),inset_0_0_10px_4px_rgba(255,255,255,0.15),0_4px_16px_rgba(17,17,26,0.05),0_8px_24px_rgba(17,17,26,0.05),0_16px_56px_rgba(17,17,26,0.05)] transition-all duration-300 flex items-center justify-between min-w-[800px] ${
+            isDark
+              ? 'bg-black/15 border-white/20 hover:bg-black/35 hover:border-white/30'
+              : 'bg-white/15 border-gray-300/50 hover:bg-white/35 hover:border-gray-300/70'
+          }`}
+        >
           <div className="flex items-center gap-2">
-            <img 
-  src={profileImg} 
-  alt="Mehmet Resit Gul" 
-  className="w-8 h-8 rounded-full border border-white/20 object-cover"
-/>
+            <img
+              src={profileImg}
+              alt="Mehmet Resit Gul"
+              className={`w-8 h-8 rounded-full border object-cover ${
+                isDark ? 'border-white/20' : 'border-gray-300/50'
+              }`}
+            />
             <button
               onClick={() => navigateTo('home')}
-              className="text-xl font-medium hover:text-cyan-400 transition-colors"
+              className={`text-xl font-medium transition-colors ${
+                isDark ? 'hover:text-cyan-400' : 'hover:text-cyan-600'
+              }`}
             >
               Mehmet
             </button>
@@ -126,7 +158,9 @@ function AppContent() {
             <button
               onClick={() => navigateTo('about')}
               className={`text-sm font-normal transition-colors relative ${
-                activeSection === 'about' ? 'text-cyan-400' : 'hover:text-gray-300'
+                activeSection === 'about'
+                  ? (isDark ? 'text-cyan-400' : 'text-cyan-600')
+                  : (isDark ? 'hover:text-gray-300' : 'hover:text-gray-600')
               }`}
             >
               <span className="relative z-10">about me</span>
@@ -137,7 +171,9 @@ function AppContent() {
             <button
               onClick={() => navigateTo('experience')}
               className={`text-sm font-normal transition-colors relative ${
-                activeSection === 'experience' ? 'text-cyan-400' : 'hover:text-gray-300'
+                activeSection === 'experience'
+                  ? (isDark ? 'text-cyan-400' : 'text-cyan-600')
+                  : (isDark ? 'hover:text-gray-300' : 'hover:text-gray-600')
               }`}
             >
               <span className="relative z-10">experience</span>
@@ -148,13 +184,28 @@ function AppContent() {
             <button
               onClick={() => navigateTo('contact')}
               className={`text-sm font-normal transition-colors relative ${
-                activeSection === 'contact' ? 'text-cyan-400' : 'hover:text-gray-300'
+                activeSection === 'contact'
+                  ? (isDark ? 'text-cyan-400' : 'text-cyan-600')
+                  : (isDark ? 'hover:text-gray-300' : 'hover:text-gray-600')
               }`}
             >
               <span className="relative z-10">contact</span>
               {activeSection === 'contact' && (
                 <span className="absolute inset-0 bg-cyan-400/10 blur-xl rounded-full"></span>
               )}
+            </button>
+            <button
+              onClick={toggleTheme}
+              className={`ml-6 p-2 rounded-full transition-all duration-300 hover:scale-110 ${
+                isDark
+                  ? 'bg-white/10 hover:bg-white/20 text-yellow-400'
+                  : 'bg-gray-800/10 hover:bg-gray-800/20 text-gray-700'
+              }`}
+              aria-label="Toggle theme"
+            >
+              <div className="transition-transform duration-300 hover:rotate-180">
+                {isDark ? <Sun size={18} /> : <Moon size={18} />}
+              </div>
             </button>
           </div>
         </div>
@@ -169,7 +220,9 @@ function AppContent() {
         </Routes>
       </div>
 
-      <footer className="py-8 text-center text-gray-500 text-sm absolute bottom-0 left-0 right-0 z-10">
+      <footer className={`py-8 text-center text-sm absolute bottom-0 left-0 right-0 z-10 transition-colors duration-300 ${
+        isDark ? 'text-gray-500' : 'text-gray-400'
+      }`}>
         <p>&copy; 2025 Mehmet Reşit Gül</p>
       </footer>
     </div>
